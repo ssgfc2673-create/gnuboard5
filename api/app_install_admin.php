@@ -68,5 +68,6 @@ while ($r = sql_fetch_array($q)) { ?>
 <tr><td><?php echo $h($r['ai_datetime']) ?></td><td><?php echo $h($apps[$r['ai_app']] ?? $r['ai_app']) ?></td><td><?php echo $h($r['ai_ver']) ?></td>
 <td><?php echo $h($r['ai_device']) ?></td><td><?php echo $h($r['ai_os']) ?></td><td><?php echo $h($r['ai_nick']) ?></td><td style="white-space:normal;min-width:200px"><?php echo nl2br($h($r['ai_msg'])) ?></td><td class="n"><?php echo (int)$r['ai_count'] - 1 ?></td></tr>
 <?php } ?></table></div>
+<h2>텔레그램 알림 기록 <span class="sub">(최근 10줄)</span></h2><pre style="background:#1e293b;padding:12px;border-radius:12px;white-space:pre-wrap"><?php $lg = @file(G5_DATA_PATH.'/app_install_tg.log'); echo $lg ? $h(implode('', array_slice($lg, -10))) : '(아직 없음)'; ?></pre>
 <form class="del" method="post"><button name="del_test" value="1">시험 기록(TEST-) 지우기</button></form>
 </body></html>
