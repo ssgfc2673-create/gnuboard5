@@ -10,7 +10,7 @@ $bg_apps = array(
 ?>
 <style>
 .bg-main *{box-sizing:border-box}
-.bg-main{max-width:1200px;margin:0 auto;padding:20px 16px 48px;font-family:'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif}
+.bg-main{width:100%;max-width:min(1200px,100vw);margin:0 auto;padding:20px 16px 48px;font-family:'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif}
 .bg-hero{border-radius:24px;max-width:100%;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,.25)}
 .bg-hero img{display:block;width:100%;height:auto}
 .bg-sec{margin:44px 0 16px;font-size:22px;font-weight:800;color:#0f172a;letter-spacing:-.5px}
@@ -27,6 +27,7 @@ $bg_apps = array(
 .bg-btn.pri{color:#fff!important}
 .bg-btn.sec{background:#f1f5f9;color:#334155!important}
 .bg-latest{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px}
+.bg-latest>*{min-width:0;max-width:100%}
 .bg-latest .lt{width:100%!important;margin:0!important;float:none!important;border-radius:16px;overflow:hidden}
 </style>
 <div class="bg-main">
