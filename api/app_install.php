@@ -86,7 +86,7 @@ if (!$row['ai_mb_id']) {
     $mb_id = $prefix[$app].substr(sha1($app.'|'.$iid), 0, 10);
     $bn = ai_free_nick($nick, $mb_id); $pw = ai_rand(10); $tok = bin2hex(random_bytes(24));
     $ok = sql_query(" insert into {$g5['member_table']} set mb_id = '$mb_id', mb_password = '".get_encrypt_string($pw)."', mb_name = '{$e($bn)}',
-      mb_nick = '{$e($bn)}', mb_nick_date = '".G5_TIME_YMD."', mb_email = '', mb_homepage = '', mb_tel = '', mb_hp = '', mb_zip1 = '', mb_zip2 = '', mb_addr1 = '', mb_addr2 = '', mb_addr3 = '', mb_addr_jibeon = '',
+      mb_nick = '{$e($bn)}', mb_nick_date = '".G5_TIME_YMD."', mb_email = '{$mb_id}@app.okepapa.com', mb_homepage = '', mb_tel = '', mb_hp = '', mb_zip1 = '', mb_zip2 = '', mb_addr1 = '', mb_addr2 = '', mb_addr3 = '', mb_addr_jibeon = '',
       mb_signature = '', mb_profile = '', mb_memo = '', mb_lost_certify = '', mb_recommend = '', mb_1 = '', mb_2 = '', mb_3 = '', mb_4 = '', mb_5 = '', mb_6 = '', mb_7 = '', mb_8 = '', mb_9 = '', mb_10 = '',
       mb_today_login = '".G5_TIME_YMDHIS."', mb_datetime = '".G5_TIME_YMDHIS."', mb_ip = '{$e($ip)}', mb_login_ip = '{$e($ip)}', mb_level = '2',
       mb_mailling = 0, mb_sms = 0, mb_open = 0, mb_open_date = '".G5_TIME_YMD."', mb_email_certify = '".G5_TIME_YMDHIS."' ", false);
