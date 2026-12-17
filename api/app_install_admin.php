@@ -6,10 +6,12 @@ $apps = array('okegame' => '경락경혈 게임', 'plate' => '번호판 기록',
 $t = G5_TABLE_PREFIX.'app_install';
 $ex = sql_fetch(" show tables like '$t' ");
 if ($ex && isset($_POST['del_test']) && strpos($_SERVER['HTTP_REFERER'] ?? '', G5_URL) === 0) {
+    sql_query(" delete m from {$g5['member_table']} m join `$t` a on a.ai_mb_id = m.mb_id where a.ai_install_id like 'TEST-%' and a.ai_mb_id <> '' ", false);   // 같이 만든 게시판 계정도
     sql_query(" delete from `$t` where ai_install_id like 'TEST-%' ");
     goto_url(G5_URL.'/api/app_install_admin.php');
 }
 if ($ex && isset($_POST['del_id']) && strpos($_SERVER['HTTP_REFERER'] ?? '', G5_URL) === 0) {   // 줄 하나 지우기
+    sql_query(" delete m from {$g5['member_table']} m join `$t` a on a.ai_mb_id = m.mb_id where a.ai_id = '".(int)$_POST['del_id']."' and a.ai_mb_id <> '' ", false);   // 같이 만든 게시판 계정도
     sql_query(" delete from `$t` where ai_id = '".(int)$_POST['del_id']."' ");
     goto_url(G5_URL.'/api/app_install_admin.php');
 }
@@ -66,11 +68,11 @@ foreach ($day as $dd => $v) { $sum = array_sum($v);
   echo '<tr><td>'.$dd.'</td>'; foreach ($show as $k => $n) echo '<td class="n">'.($v[$k] ?? 0).'</td>';
   echo '<td class="n">'.$sum.'<span class="bar" style="width:'.round(80 * $sum / $max).'px"></span></td></tr>'; } ?>
 </table></div>
-<h2>설치 목록 <span class="sub">(최근 500건)</span></h2><div class="tw"><table><tr><th>시각</th><th>앱</th><th>버전</th><th>기종</th><th>안드로이드</th><th>닉네임</th><th>한마디</th><th>다시 보냄</th><th></th></tr>
+<h2>설치 목록 <span class="sub">(최근 500건)</span></h2><div class="tw"><table><tr><th>시각</th><th>앱</th><th>버전</th><th>기종</th><th>안드로이드</th><th>닉네임</th><th>게시판 ID</th><th>한마디</th><th>다시 보냄</th><th></th></tr>
 <?php $q = sql_query(" select * from `$t` where $w order by ai_id desc limit 500 ");
 while ($r = sql_fetch_array($q)) { ?>
 <tr><td><?php echo $h($r['ai_datetime']) ?></td><td><?php echo $h($apps[$r['ai_app']] ?? $r['ai_app']) ?></td><td><?php echo $h($r['ai_ver']) ?></td>
-<td><?php echo $h($r['ai_device']) ?></td><td><?php echo $h($r['ai_os']) ?></td><td><?php echo $h($r['ai_nick']) ?></td><td style="white-space:normal;min-width:200px"><?php echo nl2br($h($r['ai_msg'])) ?></td><td class="n"><?php echo (int)$r['ai_count'] - 1 ?></td><td><form method="post" onsubmit="return confirm('이 줄을 지울까요?')"><input type="hidden" name="del_id" value="<?php echo (int)$r['ai_id'] ?>"><button style="background:none;border:1px solid #475569;color:#94a3b8;border-radius:6px;cursor:pointer">지우기</button></form></td></tr>
+<td><?php echo $h($r['ai_device']) ?></td><td><?php echo $h($r['ai_os']) ?></td><td><?php echo $h($r['ai_nick']) ?></td><td><?php echo $h($r['ai_mb_id'] ?? '') ?></td><td style="white-space:normal;min-width:200px"><?php echo nl2br($h($r['ai_msg'])) ?></td><td class="n"><?php echo (int)$r['ai_count'] - 1 ?></td><td><form method="post" onsubmit="return confirm('이 줄을 지울까요?')"><input type="hidden" name="del_id" value="<?php echo (int)$r['ai_id'] ?>"><button style="background:none;border:1px solid #475569;color:#94a3b8;border-radius:6px;cursor:pointer">지우기</button></form></td></tr>
 <?php } ?></table></div>
 <h2>텔레그램 알림 기록 <span class="sub">(최근 10줄)</span></h2><pre style="background:#1e293b;padding:12px;border-radius:12px;white-space:pre-wrap"><?php $lg = @file(G5_DATA_PATH.'/app_install_tg.log'); echo $lg ? $h(implode('', array_slice($lg, -10))) : '(아직 없음)'; ?></pre>
 <form class="del" method="post"><button name="del_test" value="1">시험 기록(TEST-) 지우기</button></form>
