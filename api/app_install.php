@@ -36,21 +36,26 @@ $r = sql_fetch(" select count(*) as c from `$t` where ai_ip = '".sql_real_escape
 if ((int)$r['c'] >= 30) ai_out(false, 'too many', 429);
 
 $e = function ($v) { return sql_real_escape_string($v); };
-$old = sql_fetch(" select ai_id from `$t` where ai_app = '{$e($app)}' and ai_install_id = '{$e($iid)}' ");
+$old = sql_fetch(" select ai_id, ai_nick from `$t` where ai_app = '{$e($app)}' and ai_install_id = '{$e($iid)}' ");
+$tg_text = '';
 if ($old && $old['ai_id']) {
-    sql_query(" update `$t` set ai_count = ai_count + 1, ai_ver = '{$e($ver)}' where ai_id = '{$old['ai_id']}' ");
-    ai_out(true, 'already');
-}
+    // 이미 알린 설치: 버전 갱신 · 별명이 바뀌었으면 바꾸고 알림(설정에서 별명을 바꾸면 앱이 다시 보낸다)
+    $nick_changed = ($nick !== '' && $nick !== $old['ai_nick']);
+    sql_query(" update `$t` set ai_count = ai_count + 1, ai_ver = '{$e($ver)}'".($nick_changed ? ", ai_nick = '{$e($nick)}'" : '')." where ai_id = '{$old['ai_id']}' ");
+    if (!$nick_changed) ai_out(true, 'already');
+    $tg_text = "✏️ [{$apps[$app]}] 별명 변경\n«".($old['ai_nick'] ?: '없음')."» → «{$nick}»\n버전 {$ver} · {$dev}\n".G5_URL."/api/app_install_admin.php";
+} else {
 sql_query(" insert into `$t` set ai_app = '{$e($app)}', ai_install_id = '{$e($iid)}', ai_ver = '{$e($ver)}', ai_device = '{$e($dev)}',
   ai_os = '{$e($os)}', ai_nick = '{$e($nick)}', ai_msg = '{$e($msg)}', ai_ip = '{$e($ip)}', ai_datetime = '".G5_TIME_YMDHIS."' ");
+}
 
 // 알림: 텔레그램(관리자 > 기본환경설정 여분필드 1 = 봇 토큰, 2 = 받는 대화 id). 앱에는 먼저 답한다.
-echo json_encode(array('ok' => true, 'msg' => 'saved'), JSON_UNESCAPED_UNICODE);
+echo json_encode(array('ok' => true, 'msg' => ($tg_text ? 'nick' : 'saved')), JSON_UNESCAPED_UNICODE);
 if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
 ignore_user_abort(true); set_time_limit(30);
 if (!empty($config['cf_1']) && !empty($config['cf_2'])) {
     $tot = sql_fetch(" select count(*) as c from `$t` where ai_app = '{$e($app)}' ");
-    $txt = "📲 [{$apps[$app]}] 새 설치 알림\n"
+    $txt = $tg_text ? $tg_text : "📲 [{$apps[$app]}] 새 설치 알림\n"
         ."버전 {$ver} · {$dev} · 안드로이드 {$os}\n"
         .($nick ? "닉네임: {$nick}\n" : '')
         .($msg ? "한마디: {$msg}\n" : '')
