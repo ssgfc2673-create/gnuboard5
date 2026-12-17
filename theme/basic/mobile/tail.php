@@ -22,17 +22,13 @@ if(G5_COMMUNITY_USE === false) {
             <a href="<?php echo get_pretty_url('content', 'privacy'); ?>">개인정보처리방침</a>
             <a href="<?php echo get_pretty_url('content', 'provision'); ?>">서비스이용약관</a>
         </div>
-        Copyright &copy; <b>소유하신 도메인.</b> All rights reserved.<br>
+        Copyright &copy; <b>개발자 보공 · okepapa.com</b> All rights reserved.<br>
     </div>
     <div class="ft_cnt">
     	<h2>사이트 정보</h2>
         <p class="ft_info">
-        	회사명 : 회사명 / 대표 : 대표자명<br>
-			주소  : OO도 OO시 OO구 OO동 123-45<br>
-			사업자 등록번호  : 123-45-67890<br>
-			전화 :  02-123-4567  팩스  : 02-123-4568<br>
-			통신판매업신고번호 :  제 OO구 - 123호<br>
-			개인정보관리책임자 :  정보책임자명<br>
+        	경락경혈 게임 · 번호판 기록 · 길자국 앱의 질문과 의견을 받는 게시판입니다.<br>
+				운영 : 오케파파(OKePaPa) · <a href="https://okepapa.com" target="_blank" rel="noopener">okepapa.com</a><br>
 		</p>
     </div>
     <button type="button" id="top_btn"><i class="fa fa-arrow-up" aria-hidden="true"></i><span class="sound_only">상단으로</span></button>
