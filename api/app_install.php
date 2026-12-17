@@ -44,20 +44,21 @@ if ($old && $old['ai_id']) {
 sql_query(" insert into `$t` set ai_app = '{$e($app)}', ai_install_id = '{$e($iid)}', ai_ver = '{$e($ver)}', ai_device = '{$e($dev)}',
   ai_os = '{$e($os)}', ai_nick = '{$e($nick)}', ai_msg = '{$e($msg)}', ai_ip = '{$e($ip)}', ai_datetime = '".G5_TIME_YMDHIS."' ");
 
-// 관리자에게 메일 (받는 주소 = 관리자 > 기본환경설정 의 관리자 메일)
-// 앱은 응답을 먼저 받고, 메일은 그 뒤에 보낸다(메일 서버가 느려도 앱이 기다리지 않게)
+// 알림: 텔레그램(관리자 > 기본환경설정 여분필드 1 = 봇 토큰, 2 = 받는 대화 id). 앱에는 먼저 답한다.
 echo json_encode(array('ok' => true, 'msg' => 'saved'), JSON_UNESCAPED_UNICODE);
 if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
-ignore_user_abort(true); set_time_limit(60);
-if (!empty($config['cf_admin_email'])) {
-    include_once(G5_LIB_PATH.'/mailer.lib.php');
+ignore_user_abort(true); set_time_limit(30);
+if (!empty($config['cf_1']) && !empty($config['cf_2'])) {
     $tot = sql_fetch(" select count(*) as c from `$t` where ai_app = '{$e($app)}' ");
-    $h = function ($v) { return htmlspecialchars($v, ENT_QUOTES, 'UTF-8'); };
-    $body = '<h3>'.$h($apps[$app]).' 새 설치 알림</h3><ul>'
-        .'<li>앱 버전: '.$h($ver).'</li><li>기종: '.$h($dev).' · 안드로이드 '.$h($os).'</li>'
-        .'<li>닉네임: '.$h($nick).'</li><li>한마디: '.nl2br($h($msg)).'</li>'
-        .'<li>시각: '.G5_TIME_YMDHIS.'</li><li>이 앱 누적 설치 알림: '.(int)$tot['c'].'건</li></ul>'
-        .'<p><a href="'.G5_URL.'/api/app_install_admin.php">설치 현황 보기</a></p>';
-    @mailer($config['cf_title'], $config['cf_admin_email'], $config['cf_admin_email'], '['.$apps[$app].'] 새 설치 알림'.($nick ? ' — '.$nick : ''), $body, 1);
+    $txt = "📲 [{$apps[$app]}] 새 설치 알림\n"
+        ."버전 {$ver} · {$dev} · 안드로이드 {$os}\n"
+        .($nick ? "닉네임: {$nick}\n" : '')
+        .($msg ? "한마디: {$msg}\n" : '')
+        ."누적 {$tot['c']}건 · ".G5_TIME_YMDHIS."\n"
+        .G5_URL."/api/app_install_admin.php";
+    $ch = curl_init('https://api.telegram.org/bot'.$config['cf_1'].'/sendMessage');
+    curl_setopt_array($ch, array(CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10,
+        CURLOPT_POSTFIELDS => array('chat_id' => $config['cf_2'], 'text' => $txt, 'disable_web_page_preview' => 'true')));
+    curl_exec($ch); curl_close($ch);
 }
 exit;
