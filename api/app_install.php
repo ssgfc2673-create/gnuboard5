@@ -59,6 +59,9 @@ if (!empty($config['cf_1']) && !empty($config['cf_2'])) {
     $ch = curl_init('https://api.telegram.org/bot'.$config['cf_1'].'/sendMessage');
     curl_setopt_array($ch, array(CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10,
         CURLOPT_POSTFIELDS => array('chat_id' => $config['cf_2'], 'text' => $txt, 'disable_web_page_preview' => 'true')));
-    curl_exec($ch); curl_close($ch);
+    $res = curl_exec($ch); $err = curl_error($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    @file_put_contents(G5_DATA_PATH.'/app_install_tg.log', G5_TIME_YMDHIS." http=$code err=$err res=".substr((string)$res, 0, 200)."\n", FILE_APPEND);
+} else {
+    @file_put_contents(G5_DATA_PATH.'/app_install_tg.log', G5_TIME_YMDHIS." 설정 없음(cf_1/cf_2)\n", FILE_APPEND);
 }
 exit;
