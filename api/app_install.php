@@ -45,6 +45,10 @@ sql_query(" insert into `$t` set ai_app = '{$e($app)}', ai_install_id = '{$e($ii
   ai_os = '{$e($os)}', ai_nick = '{$e($nick)}', ai_msg = '{$e($msg)}', ai_ip = '{$e($ip)}', ai_datetime = '".G5_TIME_YMDHIS."' ");
 
 // 관리자에게 메일 (받는 주소 = 관리자 > 기본환경설정 의 관리자 메일)
+// 앱은 응답을 먼저 받고, 메일은 그 뒤에 보낸다(메일 서버가 느려도 앱이 기다리지 않게)
+echo json_encode(array('ok' => true, 'msg' => 'saved'), JSON_UNESCAPED_UNICODE);
+if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+ignore_user_abort(true); set_time_limit(60);
 if (!empty($config['cf_admin_email'])) {
     include_once(G5_LIB_PATH.'/mailer.lib.php');
     $tot = sql_fetch(" select count(*) as c from `$t` where ai_app = '{$e($app)}' ");
@@ -56,4 +60,4 @@ if (!empty($config['cf_admin_email'])) {
         .'<p><a href="'.G5_URL.'/api/app_install_admin.php">설치 현황 보기</a></p>';
     @mailer($config['cf_title'], $config['cf_admin_email'], $config['cf_admin_email'], '['.$apps[$app].'] 새 설치 알림'.($nick ? ' — '.$nick : ''), $body, 1);
 }
-ai_out(true, 'saved');
+exit;
