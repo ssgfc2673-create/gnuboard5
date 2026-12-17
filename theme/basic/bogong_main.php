@@ -9,12 +9,13 @@ $bg_apps = array(
 );
 ?>
 <style>
+.bg-main *{box-sizing:border-box}
 .bg-main{max-width:1200px;margin:0 auto;padding:20px 16px 48px;font-family:'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif}
-.bg-hero{border-radius:24px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,.25)}
+.bg-hero{border-radius:24px;max-width:100%;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,.25)}
 .bg-hero img{display:block;width:100%;height:auto}
 .bg-sec{margin:44px 0 16px;font-size:22px;font-weight:800;color:#0f172a;letter-spacing:-.5px}
 .bg-sec small{font-size:14px;font-weight:500;color:#64748b;margin-left:8px}
-.bg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.bg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:20px}
 .bg-card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px;transition:transform .15s,box-shadow .15s}
 .bg-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(15,23,42,.12)}
 .bg-card-top{display:flex;align-items:center;gap:14px}
@@ -25,7 +26,7 @@ $bg_apps = array(
 .bg-btn{flex:1;text-align:center;padding:10px 0;border-radius:12px;font-size:14px;font-weight:700;text-decoration:none!important}
 .bg-btn.pri{color:#fff!important}
 .bg-btn.sec{background:#f1f5f9;color:#334155!important}
-.bg-latest{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.bg-latest{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px}
 .bg-latest .lt{width:100%!important;margin:0!important;float:none!important;border-radius:16px;overflow:hidden}
 </style>
 <div class="bg-main">
