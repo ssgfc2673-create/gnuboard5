@@ -20,6 +20,8 @@ $bg_apps = array(
 .bg-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(15,23,42,.12)}
 .bg-card-top{display:flex;align-items:center;gap:14px}
 .bg-card-top img{width:60px;height:60px;border-radius:16px}
+.bg-cnt{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:13px;font-weight:700}
+.bg-cnt b{color:#0f172a}
 .bg-card h3{margin:0;font-size:19px;font-weight:800;color:#0f172a}
 .bg-card p{margin:0;font-size:14px;color:#475569;line-height:1.6}
 .bg-btns{display:flex;gap:8px;margin-top:auto}
@@ -35,9 +37,11 @@ $bg_apps = array(
 
   <h2 class="bg-sec">개발 중인 앱 <small>질문 · 버그 제보 · 기능 제안</small></h2>
   <div class="bg-cards">
-  <?php foreach ($bg_apps as $a) { ?>
+  <?php foreach ($bg_apps as $a) {
+    $bg_cnt = sql_fetch("select count(*) as cnt from {$g5['write_prefix']}{$a[0]} where wr_is_comment = 0");
+    $bg_n = (int)$bg_cnt['cnt']; ?>
     <div class="bg-card">
-      <div class="bg-card-top"><img src="<?php echo $bg_img.'/'.$a[2] ?>" alt=""><h3><?php echo $a[1] ?></h3></div>
+      <div class="bg-card-top"><img src="<?php echo $bg_img.'/'.$a[2] ?>" alt=""><div><h3><?php echo $a[1] ?></h3><span class="bg-cnt">게시글 <b><?php echo number_format($bg_n) ?></b>개</span></div></div>
       <p><?php echo $a[3] ?></p>
       <div class="bg-btns">
         <a class="bg-btn pri" style="background:<?php echo $a[4] ?>" href="<?php echo get_pretty_url($a[0]) ?>">Q&amp;A 게시판</a>
